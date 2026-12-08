@@ -160,6 +160,10 @@ pub fn log_file_path() -> Result<PathBuf> {
     Ok(cache_dir()?.join("server.log"))
 }
 
+pub fn update_cache_path() -> Result<PathBuf> {
+    Ok(cache_dir()?.join("update-check.json"))
+}
+
 pub fn ensure_parent(path: &Path) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;

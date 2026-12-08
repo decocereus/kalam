@@ -11,6 +11,7 @@ Frontier models are great at coding, research, and structure—but their prose o
 - **One-command setup (`kalam setup`)**: Detects Apple Silicon unified RAM or Linux RAM/NVIDIA VRAM, picks a safe GGUF quant so it won't freeze your machine, downloads prebuilt `llama-server` (if not already installed), and pulls the GGUF from Hugging Face with resume support.
 - **On-demand daemon with idle auto-unload**: Starts `llama-server` automatically on your first `kalam write` / `kalam rewrite` (single-slot, Flash Attention, Q8_0 KV cache, thinking disabled, model-card sampling params) and unloads itself after 10 minutes of inactivity so it doesn't hold RAM all day.
 - **Agent-first CLI**: Clean text on `stdout` only (status & progress go to `stderr`), `--file`, `--out`, `--in-place`, `--stream`, `--json`, and `kalam install-skill` to teach Claude Code / Codex / OpenCode how to use it.
+- **Built-in update notifications & self-updater**: Checks GitHub Releases once every 24h (silently on `stderr`, never polluting `stdout`) and prompts you to run `kalam update` when a new version ships. Set `KALAM_NO_UPDATE_CHECK=1` to disable.
 
 ---
 
@@ -61,6 +62,7 @@ After running `kalam install-skill`, you can tell Claude Code, Codex, OpenCode, 
 | `kalam server start \| stop \| status \| logs` | Manage the local `llama-server` daemon |
 | `kalam doctor` | Print hardware profile, chosen quant, paths, and daemon status |
 | `kalam install-skill [--agent all\|claude\|codex\|opencode\|print]` | Install the `SKILL.md` for coding agents |
+| `kalam update [--check]` | Check for a newer GitHub Release and self-update the binary |
 
 ### Hardware auto-selection defaults
 

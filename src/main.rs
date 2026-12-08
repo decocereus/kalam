@@ -5,6 +5,7 @@ mod hardware;
 mod model;
 mod runtime;
 mod skill;
+mod update;
 
 use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
@@ -48,6 +49,9 @@ enum Commands {
 
     /// Install the kalam SKILL.md for Claude Code, Codex, OpenCode, or print it
     InstallSkill(InstallSkillArgs),
+
+    /// Check for a newer release and self-update the kalam binary
+    Update(UpdateArgs),
 
     /// Internal supervisor process (not meant to be invoked directly)
     #[command(name = "__daemon", hide = true)]
@@ -177,17 +181,37 @@ struct InstallSkillArgs {
     agent: AgentTarget,
 }
 
+#[derive(Debug, Args)]
+struct UpdateArgs {
+    /// Only check if a newer version is available without installing it
+    #[arg(long)]
+    check: bool,
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    match cli.command {
+    let should_notify_update = match &cli.command {
+        Commands::InternalDaemon | Commands::Update(_) => false,
+        Commands::Write(args) => !args.json,
+        Commands::Rewrite(args) => !args.json,
+        _ => true,
+    };
+
+    let res = match cli.command {
         Commands::Setup(args) => cmd_setup(args),
         Commands::Write(args) => cmd_write(args),
         Commands::Rewrite(args) => cmd_rewrite(args),
         Commands::Server(args) => cmd_server(args),
         Commands::Doctor => cmd_doctor(),
         Commands::InstallSkill(args) => skill::install(args.agent),
+        Commands::Update(args) => update::run_update(args.check),
         Commands::InternalDaemon => daemon::run_supervisor(),
+    };
+
+    if res.is_ok() && should_notify_update {
+        update::maybe_notify();
     }
+    res
 }
 
 fn cmd_setup(args: SetupArgs) -> Result<()> {
